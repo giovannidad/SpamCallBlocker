@@ -3,6 +3,8 @@
 
     <!-- Notifica fissa per mostrare lo scudo nella barra di stato -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Modalità white list: riconoscere i numeri salvati in rubrica -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Ripristina l'icona dopo il riavvio -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 

@@ -46,7 +46,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.Manifest
+import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import it.spamblocker.data.CountryMode
 import it.spamblocker.data.ListType
 import it.spamblocker.data.LogEntry
@@ -93,6 +97,7 @@ fun StatusScreen(repo: Repository, hasRole: Boolean, onRequestRole: () -> Unit, 
             checked = settings.enabled,
             onChange = { v -> repo.updateSettings { it.copy(enabled = v) } },
         )
+        WhitelistModeRows(repo)
         SwitchRow(
             title = "Blocca numeri nascosti",
             subtitle = "Chiamate con numero privato / sconosciuto",
@@ -108,6 +113,7 @@ fun StatusScreen(repo: Repository, hasRole: Boolean, onRequestRole: () -> Unit, 
 
         HorizontalDivider()
         val countryText = when {
+            settings.whitelistOnly -> "Modalità solo white list attiva: il blocco per paese non serve"
             !settings.countryBlockingEnabled -> "Blocco per paese disattivato"
             settings.countryMode == CountryMode.ALLOWED_ONLY -> "Consentiti solo: " +
                 settings.allowedCountries.joinToString(" ") { PhoneNumbers.flag(it) + " +" + PhoneNumbers.dialCode(it) } +
@@ -117,19 +123,63 @@ fun StatusScreen(repo: Repository, hasRole: Boolean, onRequestRole: () -> Unit, 
         Text("🌍 $countryText")
         val blockLists = lists.filter { it.enabled && it.type == ListType.BLOCK }
         val allowLists = lists.filter { it.enabled && it.type == ListType.ALLOW }
-        Text("🚫 ${blockLists.sumOf { it.entries.size }} numeri in ${blockLists.size} liste di blocco attive")
-        Text("✅ ${allowLists.sumOf { it.entries.size }} numeri in ${allowLists.size} liste consentiti attive")
+        Text("🚫 ${blockLists.sumOf { it.entries.size }} numeri in ${blockLists.size} black list attive")
+        Text("✅ ${allowLists.sumOf { it.entries.size }} numeri in ${allowLists.size} white list attive")
         Text("🕑 ${log.size} chiamate bloccate nel registro")
 
         HorizontalDivider()
         Text(
-            "Nota: le liste \"Consentiti\" hanno la precedenza su tutto, quindi puoi bloccare l'estero " +
+            "Nota: le white list hanno la precedenza su tutto, quindi puoi bloccare l'estero " +
                 "ma lasciar passare singoli numeri stranieri che conosci.",
             style = MaterialTheme.typography.bodySmall,
         )
 
         HorizontalDivider()
         AboutSection()
+    }
+}
+
+@Composable
+private fun WhitelistModeRows(repo: Repository) {
+    val settings by repo.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val contactsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) repo.updateSettings { it.copy(whitelistAllowContacts = false) }
+    }
+    fun ensureContactsPermission() {
+        if (context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            contactsPermission.launch(Manifest.permission.READ_CONTACTS)
+        }
+    }
+    SwitchRow(
+        title = "Modalità solo white list",
+        subtitle = "Squillano solo i numeri nelle white list: tutte le altre chiamate vengono rifiutate",
+        checked = settings.whitelistOnly,
+        onChange = { v ->
+            repo.updateSettings { it.copy(whitelistOnly = v) }
+            if (v && settings.whitelistAllowContacts) ensureContactsPermission()
+        },
+    )
+    if (settings.whitelistOnly) {
+        Row(Modifier.padding(start = 16.dp)) {
+            SwitchRow(
+                title = "Consenti anche i contatti in rubrica",
+                subtitle = "I numeri salvati in rubrica passano sempre",
+                checked = settings.whitelistAllowContacts,
+                onChange = { v ->
+                    repo.updateSettings { it.copy(whitelistAllowContacts = v) }
+                    if (v) ensureContactsPermission()
+                },
+            )
+        }
+        val wl = repo.lists.collectAsStateWithLifecycle().value.filter { it.enabled && it.type == ListType.ALLOW }
+        if (wl.isEmpty()) {
+            Text(
+                "⚠️ Non hai white list attive: crea una lista \"White list\" nella scheda Liste.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFFC62828),
+            )
+        }
     }
 }
 
@@ -337,8 +387,8 @@ fun ListsScreen(repo: Repository, modifier: Modifier) {
         Spacer(Modifier.height(12.dp))
         if (lists.isEmpty()) {
             Text(
-                "Nessuna lista. Crea una lista di \"Bloccati\" per rifiutare numeri specifici, " +
-                    "o di \"Consentiti\" per far passare numeri che altrimenti verrebbero bloccati.",
+                "Nessuna lista. Crea una \"Black list\" per rifiutare numeri specifici, " +
+                    "o una \"White list\" per far passare numeri che altrimenti verrebbero bloccati.",
             )
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -351,7 +401,7 @@ fun ListsScreen(repo: Repository, modifier: Modifier) {
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                "${l.entries.size} numeri · " + if (l.type == ListType.BLOCK) "Bloccati" else "Consentiti",
+                                "${l.entries.size} numeri · " + if (l.type == ListType.BLOCK) "Black list" else "White list",
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
@@ -394,8 +444,8 @@ private fun ListEditDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Nome") }, singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(type == ListType.BLOCK, { type = ListType.BLOCK }, { Text("🚫 Bloccati") })
-                    FilterChip(type == ListType.ALLOW, { type = ListType.ALLOW }, { Text("✅ Consentiti") })
+                    FilterChip(type == ListType.BLOCK, { type = ListType.BLOCK }, { Text("🚫 Black list") })
+                    FilterChip(type == ListType.ALLOW, { type = ListType.ALLOW }, { Text("✅ White list") })
                 }
             }
         },

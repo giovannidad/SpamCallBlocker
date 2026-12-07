@@ -40,6 +40,8 @@ class Repository private constructor(context: Context) {
             .putString("homeRegion", s.homeRegion)
             .putStringSet("allowedCountries", s.allowedCountries)
             .putBoolean("showStatusIcon", s.showStatusIcon)
+            .putBoolean("whitelistOnly", s.whitelistOnly)
+            .putBoolean("whitelistAllowContacts", s.whitelistAllowContacts)
             .putBoolean("enabled", s.enabled)
             .putBoolean("countryBlockingEnabled", s.countryBlockingEnabled)
             .putString("countryMode", s.countryMode.name)
@@ -54,6 +56,8 @@ class Repository private constructor(context: Context) {
         homeRegion = prefs.getString("homeRegion", null) ?: "IT",
         allowedCountries = prefs.getStringSet("allowedCountries", null)?.toSet() ?: setOf("IT"),
         showStatusIcon = prefs.getBoolean("showStatusIcon", true),
+        whitelistOnly = prefs.getBoolean("whitelistOnly", false),
+        whitelistAllowContacts = prefs.getBoolean("whitelistAllowContacts", true),
         enabled = prefs.getBoolean("enabled", true),
         countryBlockingEnabled = prefs.getBoolean("countryBlockingEnabled", true),
         countryMode = runCatching {

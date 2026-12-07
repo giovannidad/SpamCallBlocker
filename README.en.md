@@ -16,11 +16,12 @@ Android app that automatically rejects calls from abroad and from numbers you ch
 - **Country blocking.** On first launch you pick the countries you want to receive calls from (e.g. 🇮🇹 Italy). Calls from every other international prefix are **rejected automatically**: the phone does not ring and the caller hears a busy tone.
   - Alternatively, you can block **only the countries you select**.
 - **Custom lists.** Create as many lists as you like and add numbers by hand, even if they are not in your contacts:
-  - 🚫 **Blocked**: these numbers are always rejected;
-  - ✅ **Allowed**: these numbers always get through, even if their country is blocked (e.g. a friend living abroad).
+  - 🚫 **Black list**: these numbers are always rejected;
+  - ✅ **White list**: these numbers always get through, even if their country is blocked (e.g. a friend living abroad).
   - Each list can be switched on and off.
   - Any format is accepted: `333 1234567`, `+39 333 1234567`, `0044 20 7946 0000`…
   - A number ending in `*` blocks a **whole prefix** (e.g. `0899*`, `+44*`).
+- **White-list-only mode.** Only numbers on your white lists (and, optionally, your saved contacts) can ring; every other call is rejected.
 - **Hidden numbers.** Optionally reject calls from private numbers.
 - **Log.** A list of blocked calls with the reason. Tap an entry to add that number to a list.
 - **Status bar icon.** A 🛡️ shield at the top of the screen shows that protection is active and how many calls were blocked today.
@@ -43,6 +44,8 @@ Android app that automatically rejects calls from abroad and from numbers you ch
 3. Launch the app and choose the countries you want to receive calls from.
 4. When asked, set the app as the default **"Caller ID & spam app"** (call screening) and allow notifications (needed for the status bar shield).
 
+> **Upgrading from 1.0:** version 1.0 was signed with a debug key; from 1.1 the app uses a release key. Android will not install 1.1 over 1.0, so uninstall 1.0 first (settings and lists will need to be re-entered). From 1.1 onwards, updates install normally.
+
 ## How a call is evaluated
 
 Rules are applied in this order:
@@ -50,11 +53,12 @@ Rules are applied in this order:
 | # | Rule | Result |
 |---|------|--------|
 | 1 | Master switch off | allowed |
-| 2 | Number in an active **Allowed** list | allowed |
-| 3 | Number in an active **Blocked** list | rejected |
-| 4 | Hidden number (if the option is on) | rejected |
-| 5 | Prefix of an **allowed country** | allowed |
-| 6 | Any other country | rejected (or only the selected countries, in the other mode) |
+| 2 | Number in an active **white list** | allowed |
+| 3 | **White-list-only mode** on | only saved contacts get through (if that option is on), everything else is rejected |
+| 4 | Number in an active **black list** | rejected |
+| 5 | Hidden number (if the option is on) | rejected |
+| 6 | Prefix of an **allowed country** | allowed |
+| 7 | Any other country | rejected (or only the selected countries, in the other mode) |
 
 Numbers without an international prefix are treated as belonging to your home country.
 
@@ -77,6 +81,19 @@ cd SpamCallBlocker
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+### Signed release build
+
+1. Create a key (once) and keep it safe together with its password: without the same key you can no longer publish updates.
+   ```bash
+   keytool -genkeypair -storetype PKCS12 -keystore spamcallblocker-release.jks -alias spamcallblocker -keyalg RSA -keysize 4096 -validity 10000
+   ```
+2. Copy `keystore.properties.example` to `keystore.properties` and fill in the values (the file is ignored by git). Alternatively, use the environment variables `SPAMBLOCKER_STORE_FILE`, `SPAMBLOCKER_STORE_PASSWORD`, `SPAMBLOCKER_KEY_ALIAS`, `SPAMBLOCKER_KEY_PASSWORD`.
+3. Build:
+   ```bash
+   ./gradlew assembleRelease
+   ```
+   The signed, optimized APK is at `app/build/outputs/apk/release/app-release.apk`.
+
 ### Project layout
 
 | Path | Contents |
@@ -88,6 +105,7 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 | `app/src/main/java/it/spamblocker/service/StatusNotifier.kt` | Shield icon in the status bar |
 | `app/src/main/java/it/spamblocker/ui/` | User interface (Jetpack Compose) |
 | `app/src/test/` | Tests for the blocking logic |
+| `keystore.properties.example` | Template for the signing configuration |
 
 ## Tech stack
 

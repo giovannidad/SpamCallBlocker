@@ -1,5 +1,9 @@
 package it.spamblocker.service
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.util.Log
@@ -23,7 +27,7 @@ class BlockerScreeningService : CallScreeningService() {
         val number = callDetails.handle?.schemeSpecificPart
         val repo = Repository.get(this)
         val decision = runCatching {
-            CallDecider.decide(number, repo.settings.value, repo.lists.value)
+            CallDecider.decide(number, repo.settings.value, repo.lists.value) { isContact(it) }
         }.getOrElse {
             Log.e(TAG, "Errore nella valutazione della chiamata", it)
             Decision.Allow
@@ -42,6 +46,16 @@ class BlockerScreeningService : CallScreeningService() {
             Decision.Allow -> CallResponse.Builder().build()
         }
         respondToCall(callDetails, response)
+    }
+
+    /** Cerca il numero in rubrica (serve il permesso READ_CONTACTS; senza, risponde false). */
+    private fun isContact(number: String): Boolean {
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return false
+        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
+        return runCatching {
+            contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)
+                ?.use { it.count > 0 } ?: false
+        }.getOrDefault(false)
     }
 
     private companion object {

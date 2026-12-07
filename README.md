@@ -14,11 +14,12 @@ App Android che rifiuta in automatico le chiamate dall'estero e dai numeri che s
 - **Blocco per paese.** Al primo avvio scegli da quali paesi vuoi ricevere chiamate (es. 🇮🇹 Italia). Le chiamate da tutti gli altri prefissi internazionali vengono **rifiutate in automatico**: il telefono non squilla e il chiamante sente occupato.
   - In alternativa puoi bloccare **solo i paesi che selezioni**.
 - **Liste personalizzate.** Crea quante liste vuoi e aggiungi numeri a mano, anche se non sono in rubrica:
-  - 🚫 **Bloccati**: i numeri vengono sempre rifiutati;
-  - ✅ **Consentiti**: i numeri passano sempre, anche se il loro paese è bloccato (es. un amico che vive all'estero).
+  - 🚫 **Black list**: i numeri vengono sempre rifiutati;
+  - ✅ **White list**: i numeri passano sempre, anche se il loro paese è bloccato (es. un amico che vive all'estero).
   - Ogni lista si accende e si spegne con un interruttore.
   - Accetta qualsiasi formato: `333 1234567`, `+39 333 1234567`, `0044 20 7946 0000`…
   - Un numero che termina con `*` blocca un **intero prefisso** (es. `0899*`, `+44*`).
+- **Modalità solo white list.** Squillano solo i numeri delle white list (e, se vuoi, i contatti in rubrica); tutte le altre chiamate vengono rifiutate.
 - **Numeri nascosti.** Opzione per rifiutare le chiamate con numero privato.
 - **Registro.** Elenco delle chiamate bloccate, con il motivo. Toccando una voce puoi aggiungere quel numero a una lista.
 - **Icona nella barra di stato.** Uno scudo 🛡️ in alto indica che la protezione è attiva e quante chiamate sono state bloccate oggi.
@@ -41,6 +42,8 @@ App Android che rifiuta in automatico le chiamate dall'estero e dai numeri che s
 3. Avvia l'app e scegli i paesi da cui vuoi ricevere chiamate.
 4. Quando richiesto, imposta l'app come **"App ID chiamante e spam"** (filtro chiamate) predefinita e consenti le notifiche (servono per lo scudo nella barra di stato).
 
+> **Aggiornare dalla 1.0:** la versione 1.0 era firmata con una chiave di debug, dalla 1.1 l'app usa una chiave di release. Android non permette di installare la 1.1 sopra la 1.0: disinstalla prima la 1.0 (impostazioni e liste andranno reinserite). Dalla 1.1 in poi gli aggiornamenti si installano normalmente.
+
 ## Come decide se bloccare una chiamata
 
 Le regole vengono applicate in quest'ordine:
@@ -48,11 +51,12 @@ Le regole vengono applicate in quest'ordine:
 | # | Regola | Esito |
 |---|--------|-------|
 | 1 | Interruttore generale spento | passa |
-| 2 | Numero in una lista **Consentiti** attiva | passa |
-| 3 | Numero in una lista **Bloccati** attiva | rifiutata |
-| 4 | Numero nascosto (se l'opzione è attiva) | rifiutata |
-| 5 | Prefisso di un **paese consentito** | passa |
-| 6 | Qualsiasi altro paese | rifiutata (o solo i paesi selezionati, nell'altra modalità) |
+| 2 | Numero in una **white list** attiva | passa |
+| 3 | **Modalità solo white list** attiva | passano solo i contatti in rubrica (se l'opzione è attiva), tutto il resto è rifiutato |
+| 4 | Numero in una **black list** attiva | rifiutata |
+| 5 | Numero nascosto (se l'opzione è attiva) | rifiutata |
+| 6 | Prefisso di un **paese consentito** | passa |
+| 7 | Qualsiasi altro paese | rifiutata (o solo i paesi selezionati, nell'altra modalità) |
 
 I numeri senza prefisso internazionale sono considerati del tuo paese.
 
@@ -75,6 +79,19 @@ cd SpamCallBlocker
 
 L'APK viene creato in `app/build/outputs/apk/debug/app-debug.apk`.
 
+### Build di release firmata
+
+1. Crea una chiave (una volta sola) e conservala al sicuro, insieme alla password: senza la stessa chiave non potrai più pubblicare aggiornamenti.
+   ```bash
+   keytool -genkeypair -storetype PKCS12 -keystore spamcallblocker-release.jks -alias spamcallblocker -keyalg RSA -keysize 4096 -validity 10000
+   ```
+2. Copia `keystore.properties.example` in `keystore.properties` e compila i valori (il file è escluso da git). In alternativa usa le variabili d'ambiente `SPAMBLOCKER_STORE_FILE`, `SPAMBLOCKER_STORE_PASSWORD`, `SPAMBLOCKER_KEY_ALIAS`, `SPAMBLOCKER_KEY_PASSWORD`.
+3. Compila:
+   ```bash
+   ./gradlew assembleRelease
+   ```
+   L'APK firmato e ottimizzato è in `app/build/outputs/apk/release/app-release.apk`.
+
 ### Struttura del progetto
 
 | Percorso | Contenuto |
@@ -86,6 +103,7 @@ L'APK viene creato in `app/build/outputs/apk/debug/app-debug.apk`.
 | `app/src/main/java/it/spamblocker/service/StatusNotifier.kt` | Icona a scudo nella barra di stato |
 | `app/src/main/java/it/spamblocker/ui/` | Interfaccia (Jetpack Compose) |
 | `app/src/test/` | Test della logica di blocco |
+| `keystore.properties.example` | Modello per la configurazione della firma |
 
 ## Tecnologie
 

@@ -74,6 +74,19 @@ class CallDeciderTest {
         assertTrue(CallDecider.decide("+442071234567", s, emptyList()) is Decision.Block)
     }
 
+    @Test fun whitelistOnlyMode() {
+        val s = base.copy(whitelistOnly = true)
+        val lists = listOf(allowList("3331234567"))
+        assertEquals(Decision.Allow, CallDecider.decide("+393331234567", s, lists))
+        // italiano ma non in white list -> bloccato
+        assertTrue(CallDecider.decide("+393339999999", s, lists) is Decision.Block)
+        // contatto in rubrica
+        assertEquals(Decision.Allow, CallDecider.decide("+393339999999", s, lists) { true })
+        assertTrue(CallDecider.decide("+393339999999", s.copy(whitelistAllowContacts = false), lists) { true } is Decision.Block)
+        // nascosto
+        assertTrue(CallDecider.decide(null, s, lists) is Decision.Block)
+    }
+
     @Test fun otherHomeCountry() {
         // Utente nel Regno Unito: i numeri nazionali sono britannici, l'Italia è estero
         val s = base.copy(homeRegion = "GB", allowedCountries = setOf("GB"))

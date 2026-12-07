@@ -38,6 +38,10 @@ data class Settings(
     val blockedCountries: Set<String> = emptySet(),
     /** Blocca le chiamate con numero nascosto/privato. */
     val blockHidden: Boolean = false,
+    /** Modalità white list: squillano solo i numeri nelle white list (ed eventualmente i contatti). */
+    val whitelistOnly: Boolean = false,
+    /** In modalità white list, lascia passare anche i numeri salvati in rubrica. */
+    val whitelistAllowContacts: Boolean = true,
     /** Mostra lo scudo nella barra di stato tramite una notifica fissa. */
     val showStatusIcon: Boolean = true,
 )
