@@ -2,6 +2,11 @@ package it.spamblocker.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,8 +25,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -393,17 +396,18 @@ fun ListsScreen(repo: Repository, modifier: Modifier) {
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(lists, key = { it.id }) { l ->
-                Card(Modifier.fillMaxWidth().clickable { openId = l.id }) {
+                val st = listStyle(l.type)
+                Card(
+                    Modifier.fillMaxWidth().clickable { openId = l.id },
+                    colors = CardDefaults.cardColors(containerColor = st.container),
+                    border = BorderStroke(2.dp, st.color),
+                ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(
-                                (if (l.type == ListType.BLOCK) "🚫 " else "✅ ") + l.name,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                "${l.entries.size} numeri · " + if (l.type == ListType.BLOCK) "Black list" else "White list",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                            TypeBadge(l.type)
+                            Spacer(Modifier.height(6.dp))
+                            Text(l.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+                            Text("${l.entries.size} numeri", style = MaterialTheme.typography.bodySmall)
                         }
                         Switch(checked = l.enabled, onCheckedChange = { repo.setListEnabled(l.id, it) })
                     }
@@ -418,6 +422,7 @@ fun ListsScreen(repo: Repository, modifier: Modifier) {
             initialName = "",
             initialType = ListType.BLOCK,
             onDismiss = { showCreate = false },
+            isNew = true,
             onConfirm = { name, type ->
                 openId = repo.createList(name, type).id
                 showCreate = false
@@ -426,31 +431,97 @@ fun ListsScreen(repo: Repository, modifier: Modifier) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Colori e testi associati al tipo di lista, usati ovunque per renderlo riconoscibile. */
+private data class ListStyle(val color: Color, val container: Color, val title: String, val icon: String, val meaning: String)
+
+private fun listStyle(type: ListType) = when (type) {
+    ListType.BLOCK -> ListStyle(
+        color = Color(0xFFC62828), container = Color(0xFFFFEBEE), title = "BLACK LIST", icon = "🚫",
+        meaning = "I numeri di questa lista vengono sempre rifiutati",
+    )
+    ListType.ALLOW -> ListStyle(
+        color = Color(0xFF2E7D32), container = Color(0xFFE8F5E9), title = "WHITE LIST", icon = "✅",
+        meaning = "I numeri di questa lista passano sempre, anche se il loro paese è bloccato",
+    )
+}
+
+@Composable
+private fun TypeBadge(type: ListType) {
+    val st = listStyle(type)
+    Text(
+        "${st.icon} ${st.title}",
+        color = Color.White,
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier
+            .background(st.color, RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+    )
+}
+
+/** Scheda grande e selezionabile per scegliere il tipo di lista. */
+@Composable
+private fun TypeOption(type: ListType, selected: Boolean, onClick: () -> Unit) {
+    val st = listStyle(type)
+    Card(
+        Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = if (selected) st.container else MaterialTheme.colorScheme.surface),
+        border = BorderStroke(if (selected) 3.dp else 1.dp, if (selected) st.color else Color(0xFFBDBDBD)),
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(
+                selected = selected,
+                onClick = onClick,
+                colors = RadioButtonDefaults.colors(selectedColor = st.color),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "${st.icon} ${st.title}",
+                    color = st.color,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(st.meaning, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
 @Composable
 private fun ListEditDialog(
     title: String,
     initialName: String,
     initialType: ListType,
     onDismiss: () -> Unit,
+    isNew: Boolean = false,
     onConfirm: (String, ListType) -> Unit,
 ) {
     var name by remember { mutableStateOf(initialName) }
     var type by remember { mutableStateOf(initialType) }
+    val st = listStyle(type)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Nome") }, singleLine = true)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(type == ListType.BLOCK, { type = ListType.BLOCK }, { Text("🚫 Black list") })
-                    FilterChip(type == ListType.ALLOW, { type = ListType.ALLOW }, { Text("✅ White list") })
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Che tipo di lista vuoi creare?", fontWeight = FontWeight.SemiBold)
+                TypeOption(ListType.BLOCK, type == ListType.BLOCK) { type = ListType.BLOCK }
+                TypeOption(ListType.ALLOW, type == ListType.ALLOW) { type = ListType.ALLOW }
+                OutlinedTextField(
+                    name, { name = it },
+                    label = { Text("Nome della lista") },
+                    placeholder = { Text(if (type == ListType.BLOCK) "es. Call center" else "es. Amici all'estero") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
         confirmButton = {
-            TextButton(enabled = name.isNotBlank(), onClick = { onConfirm(name, type) }) { Text("Salva") }
+            Button(
+                enabled = name.isNotBlank(),
+                onClick = { onConfirm(name, type) },
+                colors = ButtonDefaults.buttonColors(containerColor = st.color),
+            ) { Text(if (isNew) "Crea ${st.title.lowercase()}" else "Salva") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
     )
@@ -471,10 +542,19 @@ private fun ListDetailScreen(repo: Repository, list: NumberList, onBack: () -> U
             TextButton(onClick = { showEdit = true }) { Text("Modifica") }
             TextButton(onClick = { confirmDelete = true }) { Text("Elimina", color = Color(0xFFC62828)) }
         }
-        Text(
-            (if (list.type == ListType.BLOCK) "🚫 " else "✅ ") + list.name,
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        val st = listStyle(list.type)
+        Card(
+            Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = st.container),
+            border = BorderStroke(2.dp, st.color),
+        ) {
+            Column(Modifier.padding(12.dp)) {
+                TypeBadge(list.type)
+                Spacer(Modifier.height(6.dp))
+                Text(list.name, style = MaterialTheme.typography.headlineSmall)
+                Text(st.meaning, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         SwitchRow("Lista attiva", if (list.type == ListType.BLOCK) "I numeri verranno rifiutati" else "I numeri passeranno sempre", list.enabled) {
             repo.setListEnabled(list.id, it)
         }
@@ -496,7 +576,8 @@ private fun ListDetailScreen(repo: Repository, list: NumberList, onBack: () -> U
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Termina con * per bloccare un intero prefisso.",
+                if (list.type == ListType.BLOCK) "Termina con * per bloccare un intero prefisso."
+                else "Termina con * per consentire un intero prefisso.",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f),
             )
@@ -588,7 +669,7 @@ fun LogScreen(repo: Repository, modifier: Modifier) {
                 else Column {
                     lists.forEach { l ->
                         Text(
-                            (if (l.type == ListType.BLOCK) "🚫 " else "✅ ") + l.name,
+                            listStyle(l.type).icon + " " + l.name + "  (" + listStyle(l.type).title.lowercase() + ")",
                             Modifier.fillMaxWidth().clickable {
                                 val ok = repo.addNumber(l.id, entry.number, "")
                                 Toast.makeText(

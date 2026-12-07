@@ -29,6 +29,8 @@ App Android che rifiuta in automatico le chiamate dall'estero e dai numeri che s
 <img src="docs/screenshot-onboarding.png" width="260" alt="Scelta dei paesi al primo avvio">
 &nbsp;&nbsp;
 <img src="docs/screenshot-home.png" width="260" alt="Schermata principale">
+&nbsp;&nbsp;
+<img src="docs/screenshot-new-list.png" width="260" alt="Scelta del tipo di lista">
 </p>
 
 ## Requisiti

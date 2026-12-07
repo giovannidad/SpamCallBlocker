@@ -31,6 +31,8 @@ Android app that automatically rejects calls from abroad and from numbers you ch
 <img src="docs/screenshot-onboarding.png" width="260" alt="Choosing countries on first launch">
 &nbsp;&nbsp;
 <img src="docs/screenshot-home.png" width="260" alt="Main screen">
+&nbsp;&nbsp;
+<img src="docs/screenshot-new-list.png" width="260" alt="Choosing the list type">
 </p>
 
 ## Requirements
