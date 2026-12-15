@@ -25,8 +25,8 @@ android {
         // CallScreeningService + RoleManager.ROLE_CALL_SCREENING richiedono Android 10 (API 29)
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     signingConfigs {

@@ -589,6 +589,7 @@ private fun ListDetailScreen(repo: Repository, list: NumberList, onBack: () -> U
                 }
             }) { Text("Aggiungi") }
         }
+        RecentCallsButton(repo, list)
         Spacer(Modifier.height(8.dp))
         HorizontalDivider()
         LazyColumn(Modifier.fillMaxSize()) {

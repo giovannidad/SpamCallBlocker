@@ -19,6 +19,7 @@ Android app that automatically rejects calls from abroad and from numbers you ch
   - 🚫 **Black list**: these numbers are always rejected;
   - ✅ **White list**: these numbers always get through, even if their country is blocked (e.g. a friend living abroad).
   - Each list can be switched on and off.
+  - You can add one or more numbers by picking them from your **recent incoming calls** (the "Call logs" permission is requested only if you use this feature).
   - Any format is accepted: `333 1234567`, `+39 333 1234567`, `0044 20 7946 0000`…
   - A number ending in `*` blocks a **whole prefix** (e.g. `0899*`, `+44*`).
 - **White-list-only mode.** Only numbers on your white lists (and, optionally, your saved contacts) can ring; every other call is rejected.

@@ -17,6 +17,7 @@ App Android che rifiuta in automatico le chiamate dall'estero e dai numeri che s
   - 🚫 **Black list**: i numeri vengono sempre rifiutati;
   - ✅ **White list**: i numeri passano sempre, anche se il loro paese è bloccato (es. un amico che vive all'estero).
   - Ogni lista si accende e si spegne con un interruttore.
+  - Puoi aggiungere uno o più numeri scegliendoli direttamente dalle **ultime chiamate ricevute** (il permesso "Registro chiamate" viene chiesto solo se usi questa funzione).
   - Accetta qualsiasi formato: `333 1234567`, `+39 333 1234567`, `0044 20 7946 0000`…
   - Un numero che termina con `*` blocca un **intero prefisso** (es. `0899*`, `+44*`).
 - **Modalità solo white list.** Squillano solo i numeri delle white list (e, se vuoi, i contatti in rubrica); tutte le altre chiamate vengono rifiutate.

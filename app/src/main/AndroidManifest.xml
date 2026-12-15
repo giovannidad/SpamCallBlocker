@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Modalità white list: riconoscere i numeri salvati in rubrica -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Aggiungere a una lista i numeri delle ultime chiamate ricevute -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <!-- Ripristina l'icona dopo il riavvio -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
