@@ -25,8 +25,14 @@ android {
         // CallScreeningService + RoleManager.ROLE_CALL_SCREENING richiedono Android 10 (API 29)
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
+    }
+
+    // F-Droid: niente blocco cifrato con l'elenco delle dipendenze (leggibile solo da Google)
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     signingConfigs {

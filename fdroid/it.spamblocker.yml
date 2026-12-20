@@ -1,0 +1,26 @@
+# Ricetta per proporre l'app al catalogo ufficiale F-Droid (da copiare in fdroiddata/metadata/).
+# Recipe for submitting the app to the official F-Droid catalog (copy into fdroiddata/metadata/).
+Categories:
+  - Phone & SMS
+License: GPL-3.0-only
+AuthorName: Giovanni D'Addabbo
+SourceCode: https://github.com/giovannidad/SpamCallBlocker
+IssueTracker: https://github.com/giovannidad/SpamCallBlocker/issues
+
+AutoName: SpamCallBlocker
+
+RepoType: git
+Repo: https://github.com/giovannidad/SpamCallBlocker.git
+
+Builds:
+  - versionName: '1.4'
+    versionCode: 5
+    commit: v1.4
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.4'
+CurrentVersionCode: 5

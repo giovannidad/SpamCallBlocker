@@ -1,0 +1,13 @@
+SpamCallBlocker rifiuta in automatico le chiamate indesiderate.
+
+<b>Funzioni</b>
+<ul>
+<li>Scegli da quali paesi ricevere chiamate: tutti gli altri vengono rifiutati, oppure blocca solo i paesi che selezioni</li>
+<li>Black list e white list personalizzate, anche con prefissi (es. 0899*)</li>
+<li>Aggiungi numeri dalle ultime chiamate ricevute</li>
+<li>Modalità solo white list, con eccezione facoltativa per i contatti in rubrica</li>
+<li>Blocco dei numeri nascosti</li>
+<li>Registro delle chiamate bloccate e icona a scudo nella barra di stato</li>
+</ul>
+
+L'app non ha accesso a Internet: tutti i dati restano sul telefono. Va impostata come app "ID chiamante e spam" e richiede Android 10 o successivo. L'interfaccia è in italiano.

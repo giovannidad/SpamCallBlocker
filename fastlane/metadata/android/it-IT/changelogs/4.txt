@@ -1,0 +1,1 @@
+- Aggiungi numeri a una lista dalle ultime chiamate ricevute

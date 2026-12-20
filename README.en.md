@@ -36,6 +36,21 @@ Android app that automatically rejects calls from abroad and from numbers you ch
 <img src="docs/screenshot-new-list.png" width="260" alt="Choosing the list type">
 </p>
 
+## Add the repository to F-Droid
+
+<p align="center">
+<a href="https://giovannidad.github.io/SpamCallBlocker/fdroid/repo?fingerprint=0FCCB8F64F834EB1B529A580C0DE75A404F6D453D8F4883BAABCC539BE8F9D77"><img src="docs/fdroid-qr.png" width="240" alt="QR code to add the SpamCallBlocker repository to F-Droid"></a>
+</p>
+
+With [F-Droid](https://f-droid.org) installed, scan the code with your camera, or tap the image on your phone. Alternatively: F-Droid → Settings → Repositories → **+** and paste:
+
+```
+https://giovannidad.github.io/SpamCallBlocker/fdroid/repo?fingerprint=0FCCB8F64F834EB1B529A580C0DE75A404F6D453D8F4883BAABCC539BE8F9D77
+```
+
+Then refresh and search for **SpamCallBlocker**: updates will arrive through F-Droid. Repository key fingerprint:
+`0F CC B8 F6 4F 83 4E B1 B5 29 A5 80 C0 DE 75 A4 04 F6 D4 53 D8 F4 88 3B AA BC C5 39 BE 8F 9D 77`
+
 ## Requirements
 
 - Android **10 (API 29)** or later.
@@ -113,3 +128,7 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 ## Tech stack
 
 Kotlin · Jetpack Compose · Material 3 · Android `CallScreeningService` + `RoleManager` · libphonenumber
+
+## License
+
+[GNU General Public License v3.0](LICENSE)

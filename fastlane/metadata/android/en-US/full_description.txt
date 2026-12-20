@@ -1,0 +1,13 @@
+SpamCallBlocker automatically rejects unwanted calls.
+
+<b>Features</b>
+<ul>
+<li>Choose which countries may call you: all others are rejected, or block only the countries you select</li>
+<li>Custom black lists and white lists, including prefixes (e.g. 0899*)</li>
+<li>Add numbers from your recent incoming calls</li>
+<li>White-list-only mode, optionally letting saved contacts through</li>
+<li>Block hidden numbers</li>
+<li>Log of blocked calls and a shield icon in the status bar</li>
+</ul>
+
+The app has no Internet access: all data stays on your phone. It must be set as the "Caller ID and spam" app and needs Android 10 or later. The user interface is in Italian.
